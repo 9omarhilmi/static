@@ -1,18 +1,23 @@
-name: Release
+name: My Release
 
 on:
-  push:
-    branches: [master]
-
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
-  attestations: write # the attest job stores build provenance attestations
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'رقم النسخة مثلا v1.0.0'
+        required: true
+        default: 'v1.0.0'
 
 jobs:
   release:
-    uses: 0xPolygon/pipelines/.github/workflows/apps-npm-release.yml@main
-    secrets:
-      CHANGESET_RELEASE_BOT_APP_ID: ${{ secrets.CHANGESET_RELEASE_BOT_APP_ID }}
-      CHANGESET_RELEASE_BOT_APP_PRIVATE_KEY: ${{ secrets.CHANGESET_RELEASE_BOT_APP_PRIVATE_KEY }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: Release ${{ inputs.version }}
+          generate_release_notes: true
